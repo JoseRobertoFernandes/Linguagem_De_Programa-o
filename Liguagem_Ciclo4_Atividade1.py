@@ -1,4 +1,8 @@
+#-*-coding: utf-8 -*-
 import wx
+import sqlite3
+
+
 
 class Main(wx.Frame):
     def __init__(self, parent, title):
@@ -36,6 +40,8 @@ class Main(wx.Frame):
         self.Centre()
         self.Show(True)
 
+
+
     def calcular_imc(self, event):
         try:
             nome = self.txt_nome.GetValue()
@@ -63,6 +69,12 @@ class Main(wx.Frame):
             resultado = "Nome: {} \nEndereco: {} \nAltura: {} cm\nPeso: {:.2f}kg\nIMC: {:.2f}\nClassificacao: {}\n".format(nome,endereco,altura_cm,peso,imc,classificacao)
             self.txt_resultado.SetValue(resultado)
 
+            # Inserir no banco corretamente
+            cur.execute("INSERT INTO IMC_TABLE (nome, calculo_IMC) VALUES (?, ?)",(nome, imc)            )
+            con.commit()
+
+            print("Registro salvo com sucesso!")
+
         except ValueError:
             wx.MessageBox("Por favor, insira valores numericos validos para altura e peso. E nao use acentos",
                           "Erro", wx.OK | wx.ICON_ERROR)
@@ -79,6 +91,14 @@ class Main(wx.Frame):
 
 
 if __name__ == "__main__":
+    con = sqlite3.connect('IMC.db')
+    cur = con.cursor()
+
+    sql = 'create table if not exists IMC_TABLE' \
+          '(id integer primary key,' \
+          'nome varchar(100),' \
+          'calculo_IMC real)'
+    cur.execute(sql)
     app = wx.App()
     Main(None, title="Calculo do IMC - Indice de Massa Corporal")
     app.MainLoop()
